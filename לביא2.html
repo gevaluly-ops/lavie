@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ארנב בחלל 🚀🐰</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    text-align: center;
+    background: black;
+    color: white;
+    overflow: hidden;
+}
+
+h1 { margin: 8px; }
+
+#game {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    background: radial-gradient(circle, #0b0b2a, #000);
+    overflow: hidden;
+}
+
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    from { transform: translateY(-10px); }
+    to { transform: translateY(100vh); }
+}
+
+.rabbit {
+    position: absolute;
+    font-size: 50px;
+    transition: 0.15s;
+}
+
+.carrot {
+    position: absolute;
+    font-size: 40px;
+}
+
+.gold {
+    position: absolute;
+    font-size: 45px;
+    filter: drop-shadow(0 0 10px gold);
+}
+
+button {
+    padding: 10px 15px;
+    margin: 3px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#score, #level {
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐰 ארנב בחלל 🚀</h1>
+<div id="score">ניקוד: 0</div>
+<div id="level">שלב: 1</div>
+
+<button onclick="move('up')">⬆️</button>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('right')">➡️</button>
+<button onclick="move('down')">⬇️</button>
+
+<div id="game"></div>
+
+<script>
+let game = document.getElementById("game");
+
+let rabbit = {x: 100, y: 100};
+let score = 0;
+let level = 1;
+
+let item = null; // 🥕 או ⭐
+
+let rabbitEl = document.createElement("div");
+rabbitEl.className = "rabbit";
+rabbitEl.innerHTML = "🐰";
+game.appendChild(rabbitEl);
+
+function drawRabbit() {
+    rabbitEl.style.left = rabbit.x + "px";
+    rabbitEl.style.top = rabbit.y + "px";
+}
+
+function move(dir) {
+    if (dir === "up") rabbit.y -= 25;
+    if (dir === "down") rabbit.y += 25;
+    if (dir === "left") rabbit.x -= 25;
+    if (dir === "right") rabbit.x += 25;
+
+    drawRabbit();
+    checkCatch();
+}
+
+function spawnItem() {
+    if (item) return;
+
+    let isGold = Math.random() < 0.2; // 20% גזר זהב
+
+    let el = document.createElement("div");
+    el.innerHTML = isGold ? "⭐🥕" : "🥕";
+    el.className = isGold ? "gold" : "carrot";
+
+    let x = Math.random() * (window.innerWidth - 60);
+    let y = Math.random() * (window.innerHeight - 200);
+
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+
+    game.appendChild(el);
+
+    item = {
+        el: el,
+        x: x,
+        y: y,
+        gold: isGold
+    };
+
+    // נעלם אחרי דקה
+    setTimeout(() => {
+        if (item && item.el === el) {
+            el.remove();
+            item = null;
+        }
+    }, 60000);
+}
+
+function checkCatch() {
+    if (!item) return;
+
+    if (Math.abs(item.x - rabbit.x) < 40 &&
+        Math.abs(item.y - rabbit.y) < 40) {
+
+        item.el.remove();
+
+        if (item.gold) {
+            score += 5; // ⭐ גזר זהב
+        } else {
+            score += 1; // 🥕 רגיל
+        }
+
+        item = null;
+
+        document.getElementById("score").innerText = "ניקוד: " + score;
+
+        if (score % 5 === 0) {
+            level++;
+            document.getElementById("level").innerText = "שלב: " + level;
+        }
+    }
+}
+
+/* כוכבים */
+function createStars() {
+    for (let i = 0; i < 60; i++) {
+        let s = document.createElement("div");
+        s.className = "star";
+        s.style.left = Math.random() * window.innerWidth + "px";
+        s.style.top = Math.random() * window.innerHeight + "px";
+        s.style.animationDuration = (2 + Math.random() * 5) + "s";
+        game.appendChild(s);
+    }
+}
+
+drawRabbit();
+createStars();
+
+setInterval(spawnItem, 1000);
+
+</script>
+
+</body>
+</html>
